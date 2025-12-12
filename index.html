@@ -1,64 +1,78 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
+<meta charset="UTF-8">
 <title>카드 할인 비용 계산기</title>
-
 <style>
     body {
         font-family: Arial, sans-serif;
-        padding: 40px;
-        background: #f6f8fa;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 20px;
     }
+
     h1 {
-        margin-bottom: 20px;
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     }
 
     table {
-        border-collapse: collapse;
-        background: white;
         width: 100%;
-        max-width: 900px;
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        border-collapse: collapse;
+        margin-bottom: 25px;
     }
 
     th, td {
         border: 1px solid #ddd;
-        padding: 12px;
-        font-size: 15px;
-    }
-
-    th {
-        background: #f0f3f7;
+        padding: 10px;
         text-align: center;
     }
 
-    select, input {
-        width: 95%;
-        padding: 6px;
-        font-size: 15px;
+    th {
+        background: #f0f2f5;
     }
 
-    #noteBox {
-        margin-top: 30px;
-        padding: 20px;
-        background: #fffbe6;
-        border-left: 6px solid #f5c518;
-        border-radius: 10px;
-        width: 100%;
-        max-width: 900px;
-        line-height: 1.6;
-        white-space: pre-line;
+    input[type=text], select {
+        width: 95%;
+        padding: 5px;
         font-size: 14px;
     }
-</style>
 
+    .result-box {
+        background: #eef7ff;
+        border-left: 5px solid #4a90e2;
+        padding: 15px;
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .notice-box {
+        background: #fffbe6;
+        border-left: 6px solid #ffcc00;
+        padding: 20px;
+        margin-top: 30px;
+        line-height: 1.6;
+        border-radius: 5px;
+        white-space: pre-line;
+    }
+</style>
 </head>
 <body>
 
 <h1>카드 할인 비용 계산기</h1>
+
+<div class="container">
 
 <table>
     <tr>
@@ -71,10 +85,14 @@
     </tr>
 
     <tr>
-        <td><input id="amount" type="number" placeholder="원 단위 입력"></td>
+        <td>
+            <input type="text" id="targetAmount"
+                   placeholder="예: 10,000,000"
+                   oninput="formatNumberInput(this); calculateCost();">
+        </td>
 
         <td>
-            <select id="sourcing">
+            <select id="sourceType" onchange="calculateCost()">
                 <option value="">선택</option>
                 <option value="TV(방송포함)">TV(방송포함)</option>
                 <option value="방송외">방송외</option>
@@ -83,7 +101,7 @@
         </td>
 
         <td>
-            <select id="card">
+            <select id="cardType" onchange="calculateCost()">
                 <option value="">선택</option>
                 <option value="메인">메인</option>
                 <option value="서브">서브</option>
@@ -91,7 +109,7 @@
         </td>
 
         <td>
-            <select id="rate">
+            <select id="discount" onchange="calculateCost()">
                 <option value="">선택</option>
                 <option value="7%">7%</option>
                 <option value="5%">5%</option>
@@ -99,45 +117,41 @@
         </td>
 
         <td>
-            <select id="price">
+            <select id="priceType" onchange="calculateCost()">
                 <option value="">선택</option>
                 <option value="-">-</option>
                 <option value="저단가">저단가</option>
             </select>
         </td>
 
-        <td id="result">0</td>
+        <td id="result">-</td>
     </tr>
 </table>
 
+<div class="notice-box">
+◎꼭 확인해주세요!
 
-<!-- 유의사항 박스 -->
-<div id="noteBox">
-◎ 꼭 확인해주세요!
-
-1. 사용방법
+1.사용방법
  - 목표 취급액 입력(원단위로 입력)
  - 각 케이스별 드롭다운 선택
 
-2. 소싱 구분
+2.소싱 구분
  - 여러가지 소싱이 혼재될 경우, 더 큰 취급액 목표를 가진 쪽으로 선택
  - TV 방송포함 : 방송 편성 상품 / 방송외 : TV소싱이지만 방송 편성 없음 / 디지털 : 디지털 상품만 있을 경우
 
-3. 카드사
+3.카드사
  - 메인 : 신한/삼성/국민
  - 서브 : 현대/롯데
 
-4. 상품단가
+4.상품단가
  - 상품가격이 주로 5만원 혹은 그 이하의 상품일 경우 저단가 선택
 </div>
 
+</div>
 
-
+<!-- 숨김 처리된 Sheet2 데이터 -->
 <script>
-// -------------------------------
-// Sheet2 데이터 (숨김처리된 JS 객체)
-// -------------------------------
-const sheetData = [
+const dataTable = [
     ["TV(방송포함)", "메인", "7%", "-", 3.185],
     ["TV(방송포함)", "메인", "7%", "저단가", 2.548],
     ["TV(방송포함)", "서브", "7%", "-", 2.450],
@@ -146,6 +160,7 @@ const sheetData = [
     ["TV(방송포함)", "메인", "5%", "저단가", 1.260],
     ["TV(방송포함)", "서브", "5%", "-", 1.050],
     ["TV(방송포함)", "서브", "5%", "저단가", 0.840],
+
     ["방송외", "메인", "7%", "-", 4.340],
     ["방송외", "메인", "7%", "저단가", 3.472],
     ["방송외", "서브", "7%", "-", 3.850],
@@ -154,6 +169,7 @@ const sheetData = [
     ["방송외", "메인", "5%", "저단가", 1.880],
     ["방송외", "서브", "5%", "-", 1.500],
     ["방송외", "서브", "5%", "저단가", 1.200],
+
     ["디지털", "메인", "7%", "-", 4.760],
     ["디지털", "메인", "7%", "저단가", 3.808],
     ["디지털", "서브", "7%", "-", 3.850],
@@ -164,37 +180,47 @@ const sheetData = [
     ["디지털", "서브", "5%", "저단가", 1.400]
 ];
 
+function formatNumberInput(input) {
+    let value = input.value.replace(/,/g, "");
+    if (isNaN(value)) {
+        input.value = input.value.slice(0, -1);
+        return;
+    }
+    input.value = Number(value).toLocaleString();
+}
 
-// -------------------------------------
-// 이벤트 발생 시 자동 계산
-// -------------------------------------
-document.querySelectorAll("select, #amount").forEach(el => {
-    el.addEventListener("input", calculate);
-});
+function parseNumber(value) {
+    return Number(value.replace(/,/g, ""));
+}
 
-function calculate() {
-    const amount = Number(document.getElementById("amount").value);
-    const sourcing = document.getElementById("sourcing").value;
-    const card = document.getElementById("card").value;
-    const rate = document.getElementById("rate").value;
-    const price = document.getElementById("price").value;
+function calculateCost() {
+    const target = parseNumber(document.getElementById("targetAmount").value || "0");
+    const s1 = document.getElementById("sourceType").value;
+    const s2 = document.getElementById("cardType").value;
+    const s3 = document.getElementById("discount").value;
+    const s4 = document.getElementById("priceType").value;
 
-    const row = sheetData.find(r =>
-        r[0] === sourcing &&
-        r[1] === card &&
-        r[2] === rate &&
-        r[3] === price
-    );
-
-    if (!row || !amount) {
-        document.getElementById("result").innerText = "0";
+    if (!target || !s1 || !s2 || !s3 || !s4) {
+        document.getElementById("result").innerText = "-";
         return;
     }
 
-    const percent = row[4] / 100;  // 3.185% → 0.03185
-    const result = Math.round(amount * percent);
+    const found = dataTable.find(row =>
+        row[0] === s1 &&
+        row[1] === s2 &&
+        row[2] === s3 &&
+        row[3] === s4
+    );
 
-    document.getElementById("result").innerText = result.toLocaleString();
+    if (!found) {
+        document.getElementById("result").innerText = "데이터 없음";
+        return;
+    }
+
+    const rate = found[4] / 100;
+    const cost = target * rate;
+
+    document.getElementById("result").innerText = cost.toLocaleString() + " 원";
 }
 </script>
 
