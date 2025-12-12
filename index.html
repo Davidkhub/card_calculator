@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>카드 할인 비용 계산기</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f5f7fa;
+        padding: 30px;
+    }
+
+    h2 {
+        margin-bottom: 25px;
+        font-size: 26px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 900px;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+    }
+
+    th {
+        background: #eef2f7;
+        color: #444;
+        padding: 10px;
+        font-weight: 600;
+        border-bottom: 1px solid #ccc;
+    }
+
+    td {
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+    }
+
+    tr:hover td {
+        background: #fafbfd;
+    }
+
+    /* 컬럼별 너비 */
+    .col-target { width: 150px; }
+    .col-card   { width: 90px; }
+    .col-rate   { width: 70px; }
+    .col-price  { width: 80px; }
+
+    select, input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: #4a90e2;
+        box-shadow: 0 0 3px rgba(74,144,226,0.4);
+    }
+
+    /* 유의사항 박스 */
+    .info-box {
+        width: 900px;
+        background: #fff;
+        border-radius: 8px;
+        padding: 18px 20px;
+        line-height: 1.55;
+        font-size: 15px;
+        color: #333;
+        white-space: pre-line;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        border-left: 5px solid #4a90e2;
+    }
+
+    /* sheet2 숨김 */
+    #sheet2 { display:none; }
+</style>
+
+
+<script>
+function addCommas(num){
+    if(!num) return "";
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function removeCommas(num){
+    return num.replace(/,/g, "");
+}
+
+function formatTarget(el){
+    let v = removeCommas(el.value);
+    if(!isNaN(v) && v !== "") el.value = addCommas(v);
+}
+</script>
+
+</head>
+
+<body>
+
+<h2>카드 할인 비용 계산기</h2>
+
+<table>
+    <tr>
+        <th class="col-target">목표 취급액(원)</th>
+        <th>소싱 구분</th>
+        <th class="col-card">카드사</th>
+        <th class="col-rate">할인율</th>
+        <th class="col-price">상품단가</th>
+        <th>추정 비용(원)</th>
+    </tr>
+
+    <tr>
+        <td><input type="text" onkeyup="formatTarget(this)" placeholder="예) 10,000,000"></td>
+        <td>
+            <select>
+                <option value="">선택</option>
+                <option>TV(방송포함)</option>
+                <option>방송외</option>
+                <option>디지털</option>
+            </select>
+        </td>
+        <td>
+            <select>
+                <option value="">선택</option>
+                <option>메인</option>
+                <option>서브</option>
+            </select>
+        </td>
+        <td>
+            <select>
+                <option value="">선택</option>
+                <option>7%</option>
+                <option>5%</option>
+            </select>
+        </td>
+        <td>
+            <select>
+                <option value="">선택</option>
+                <option>-</option>
+                <option>저단가</option>
+            </select>
+        </td>
+        <td></td>
+    </tr>
+</table>
+
+<!-- 유의사항 박스 -->
+<div class="info-box">
+◎ 꼭 확인해주세요!
+
+1. 사용방법  
+ - 목표 취급액 입력(원 단위 입력)  
+ - 각 케이스별 드롭다운 선택  
+
+2. 소싱 구분  
+ - 여러 소싱이 혼재될 경우, 더 큰 취급액 목표를 가진 쪽을 선택  
+ - TV 방송포함 : 방송 편성 상품  
+ - 방송외 : TV 소싱이지만 방송 편성 없음  
+ - 디지털 : 디지털 상품만 있을 경우  
+
+3. 카드사  
+ - 메인 : 신한/삼성/국민  
+ - 서브 : 현대/롯데  
+
+4. 상품단가  
+ - 상품 가격이 주로 5만원 이하일 경우 ‘저단가’ 선택  
+</div>
+
+<!-- 숨김 처리된 sheet2 -->
+<div id="sheet2">
+TV(방송포함) 메인 7% - 3.185%
+TV(방송포함) 메인 7% 저단가 2.548%
+TV(방송포함) 서브 7% - 2.450%
+TV(방송포함) 서브 7% 저단가 1.960%
+TV(방송포함) 메인 5% - 1.575%
+TV(방송포함) 메인 5% 저단가 1.260%
+TV(방송포함) 서브 5% - 1.050%
+TV(방송포함) 서브 5% 저단가 0.840%
+방송외 메인 7% - 4.340%
+방송외 메인 7% 저단가 3.472%
+방송외 서브 7% - 3.850%
+방송외 서브 7% 저단가 3.080%
+방송외 메인 5% - 2.350%
+방송외 메인 5% 저단가 1.880%
+방송외 서브 5% - 1.500%
+방송외 서브 5% 저단가 1.200%
+디지털 메인 7% - 4.760%
+디지털 메인 7% 저단가 3.808%
+디지털 서브 7% - 3.850%
+디지털 서브 7% 저단가 3.080%
+디지털 메인 5% - 2.250%
+디지털 메인 5% 저단가 1.800%
+디지털 서브 5% - 1.750%
+디지털 서브 5% 저단가 1.400%
+</div>
+
+</body>
+</html>
